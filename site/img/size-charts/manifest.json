@@ -1,32 +1,38 @@
 {
   "women": {
     "file": "/img/size-charts/women.webp",
-    "width": 1600,
-    "height": 1384,
+    "width": 1254,
+    "height": 1254,
     "title": "Women's clothing size chart (cm / inches)"
   },
   "men": {
     "file": "/img/size-charts/men.webp",
-    "width": 1600,
-    "height": 1384,
+    "width": 1254,
+    "height": 1254,
     "title": "Men's clothing size chart (cm / inches)"
   },
   "gloves": {
     "file": "/img/size-charts/gloves.webp",
-    "width": 1600,
-    "height": 440,
+    "width": 1536,
+    "height": 1536,
     "title": "Glove size chart (cm)"
   },
   "mask": {
     "file": "/img/size-charts/mask.webp",
-    "width": 1600,
-    "height": 482,
+    "width": 1254,
+    "height": 1254,
     "title": "Hood and mask size chart (cm / inches)"
+  },
+  "skirt": {
+    "file": "/img/size-charts/skirt.webp",
+    "width": 1254,
+    "height": 1254,
+    "title": "Skirt size chart (cm)"
   },
   "socks": {
     "file": "/img/size-charts/socks.webp",
-    "width": 1600,
-    "height": 492,
+    "width": 1254,
+    "height": 1254,
     "title": "Stocking and sock size chart"
   }
 }

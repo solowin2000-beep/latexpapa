@@ -606,6 +606,16 @@ for (const p of products) {
           <li>Plain, unmarked packaging</li>
           <li>Defective items remade or refunded within 48 hours of delivery</li>
         </ul>
+        ${(() => {
+          const key = p.sizeChart && sizeCharts[p.sizeChart] ? p.sizeChart : 'women';
+          const c = sizeCharts[key];
+          if (!c) return '';
+          return `<details class="panel" style="margin:18px 0 0;padding:18px 20px">
+            <summary style="cursor:pointer;font-weight:600;font-size:.95rem">Size chart — ${esc2(c.title)}</summary>
+            <img src="${c.file}" alt="${esc2(c.title)}" width="${c.width}" height="${c.height}" loading="lazy" style="width:100%;height:auto;margin-top:16px;border-radius:10px;display:block;background:#fff">
+            <p class="muted" style="font-size:.82rem;margin:12px 0 0">A starting point only — every piece is cut to your own measurements. <a href="/size-guide/">How to measure</a></p>
+          </details>`;
+        })()}
         <div class="panel">
           <h3 style="margin-bottom:14px">Specification</h3>
           <dl class="spec">
@@ -683,7 +693,8 @@ writePage('/size-guide/', layout({
         ["men","Men’s clothing size chart","XXS–8XL in cm and inches — the same measurement set drafted for a male frame."],
         ["gloves","Glove size chart","Wrist, palm, bicep, top-of-middle-finger-to-wrist and total length, in Small, Medium and Large."],
         ["mask","Hood and mask size chart","Head vertical circumference, head horizontal circumference and neck circumference, XS to XXL."],
-        ["socks","Stocking and sock size chart","Calf, ankle, length and foot size from XS to 4XL, with UK and EU shoe equivalents."]
+        ["socks","Stocking and sock size chart","Calf, ankle, length and foot size from XS to 4XL, with UK and EU shoe equivalents."],
+["skirt","Skirt size chart","Waist range and finished skirt length, S to 2XL, with the waistband measured separately."]
       ].map(([k,t,d]) => { const m = sizeCharts[k] || { width: 1600, height: 900 }; return `<figure class="panel" style="margin:0"><img src="/img/size-charts/${k}.webp" alt="${t}" loading="lazy" width="${m.width}" height="${m.height}" style="border-radius:9px;border:1px solid var(--line)"><figcaption style="margin-top:14px"><strong style="color:var(--ink)">${t}</strong><span class="muted" style="display:block;font-size:.88rem;margin-top:4px">${d}</span></figcaption></figure>`; }).join('')}
     </div>
   </div></section>

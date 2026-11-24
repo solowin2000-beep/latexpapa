@@ -47,6 +47,16 @@ const secretOf = env => env.ADMIN_SECRET || env.ADMIN_PASSWORD || 'latexpapa-fal
 // A price sent by the browser is never trusted.
 const CATALOG = /*__CATALOG__*/ {};
 const CURRENCY = 'USD';
+// Titles for the size charts rendered into /img/size-charts by
+// work/build-size-charts.mjs. Products carry a sizeChart key.
+const SIZE_CHARTS = {
+  women: "Women's clothing size chart",
+  men: "Men's clothing size chart",
+  gloves: 'Glove size chart',
+  mask: 'Hood and mask size chart',
+  socks: 'Stocking and sock size chart',
+  skirt: 'Skirt size chart',
+};
 const paypalEnv = env => (String(env.PAYPAL_ENV || '').toLowerCase() === 'sandbox' ? 'sandbox' : 'live');
 const paypalBase = env => (paypalEnv(env) === 'sandbox' ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com');
 const paypalReady = env => !!(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET);
@@ -450,6 +460,16 @@ function productPage(p, origin) {
       '<b>Made to measure &mdash; custom pieces are non-returnable.</b><br>' +
       '<span class="muted">If a piece arrives faulty, tell us within 48 hours and we remake it or refund you.</span></p>' +
     '<ul class="bullets"><li>Made to your exact measurements</li><li>100% natural latex, 0.25mm&ndash;1.00mm</li><li>Any colour, including metallic (+20%)</li><li>Free worldwide shipping</li><li>Production time about 2 weeks</li></ul>' +
+    (function () {
+      const key = p.sizeChart && SIZE_CHARTS[p.sizeChart] ? p.sizeChart : 'women';
+      const title = SIZE_CHARTS[key];
+      if (!title) return '';
+      return '<details class="panel" style="margin:18px 0 0;padding:18px 20px">' +
+        '<summary style="cursor:pointer;font-weight:600;font-size:.95rem">Size chart &mdash; ' + esc(title) + '</summary>' +
+        '<img src="/img/size-charts/' + key + '.webp" alt="' + esc(title) + '" loading="lazy" style="width:100%;height:auto;margin-top:16px;border-radius:10px;display:block;background:#fff">' +
+        '<p class="muted" style="font-size:.82rem;margin:12px 0 0">A starting point only &mdash; every piece is cut to your own measurements. <a href="/size-guide/">How to measure</a></p>' +
+        '</details>';
+    })() +
     '<div class="hero-actions"><a class="btn" href="/contact/">Order this piece</a><a class="btn ghost" href="/measure-guide/">How to measure</a></div>' +
     '</div></div>' +
     '<section class="tight"><div class="prose">' + desc + '</div></section>' +
