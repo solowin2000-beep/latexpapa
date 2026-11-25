@@ -73,6 +73,20 @@ if (heroSrc) {
   console.log('hero image: none (placeholder shown)');
 }
 
+// HERO_VIDEO — optional brand film for the top of the homepage. Two renditions
+// so phones do not download the 1080p file, plus a poster frame that paints
+// immediately (the video itself is not fetched until the page is idle).
+// Both MP4s are already web-optimised with +faststart and no audio track.
+const HERO_VIDEO_FILES = ['hero-1080.mp4', 'hero-720.mp4', 'hero-poster.webp'];
+for (const f of HERO_VIDEO_FILES) {
+  const src = path.resolve('site/assets', f);
+  if (fs.existsSync(src)) {
+    fs.mkdirSync(path.join(OUT, 'img'), { recursive: true });
+    fs.copyFileSync(src, path.join(OUT, 'img', f));
+  }
+}
+const HAS_HERO_VIDEO = fs.existsSync(path.resolve('site/assets', 'hero-1080.mp4'));
+
 function imgSrc(p, idx) {
   const tail = p.images[idx];
   if (!tail) return null;
@@ -393,7 +407,29 @@ writePage('/', layout({
     '@context': 'https://schema.org', '@type': 'ItemList', name: 'Featured latex clothing',
     itemListElement: featured.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/product/${p.slug}/`, name: p.name })),
   }],
-  body: `<section class="hero"><div class="wrap">
+  body: `${HAS_HERO_VIDEO ? `<section class="hero-media" aria-label="LatexPapa brand film">
+    <video id="heroVideo" poster="/img/hero-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-hidden="true"></video>
+  </section>
+  <script>
+  (function () {
+    var v = document.getElementById('heroVideo');
+    if (!v) return;
+    var c = navigator.connection || {};
+    if (c.saveData) return;                                  // respect data saver
+    if (/^(slow-)?2g$/.test(c.effectiveType || '')) return;   // do not waste a 2G connection
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function start() {
+      if (v.dataset.started) return;
+      v.dataset.started = '1';
+      v.muted = true;
+      v.src = window.innerWidth <= 820 ? '/img/hero-720.mp4' : '/img/hero-1080.mp4';
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 });
+    else setTimeout(start, 1200);
+  })();
+  </script>` : ''}<section class="hero solo"><div class="wrap">
     <div>
       <p class="eyebrow">Handmade to your measurements</p>
       <h1>Latex clothing that fits <em>you</em>, not a size chart.</h1>
@@ -408,10 +444,6 @@ writePage('/', layout({
         <div><b>Free</b>worldwide shipping</div>
         <div><b>${PRODUCTION}</b>production time</div>
       </div>
-    </div>
-    <div class="hero-art">
-      <img src="/img/hero.webp" alt="Made-to-measure latex clothing by LatexPapa" width="1024" height="1280" fetchpriority="high" onload="this.closest('.hero-art').classList.add('hasimg')" onerror="this.remove()">
-      <span class="hero-ph">Product photography</span>
     </div>
   </div></section>
 
@@ -609,12 +641,14 @@ for (const p of products) {
         ${(() => {
           const key = p.sizeChart && sizeCharts[p.sizeChart] ? p.sizeChart : 'women';
           const c = sizeCharts[key];
-          if (!c) return '';
-          return `<details class="panel" style="margin:18px 0 0;padding:18px 20px">
-            <summary style="cursor:pointer;font-weight:600;font-size:.95rem">Size chart — ${esc2(c.title)}</summary>
-            <img src="${c.file}" alt="${esc2(c.title)}" width="${c.width}" height="${c.height}" loading="lazy" style="width:100%;height:auto;margin-top:16px;border-radius:10px;display:block;background:#fff">
-            <p class="muted" style="font-size:.82rem;margin:12px 0 0">A starting point only — every piece is cut to your own measurements. <a href="/size-guide/">How to measure</a></p>
-          </details>`;
+          const m = sizeCharts.measure;
+          const panel = (item, label, note) => item ? `<details class="panel" style="margin:18px 0 0;padding:18px 20px">
+            <summary style="cursor:pointer;font-weight:600;font-size:.95rem">${label} — ${esc2(item.title)}</summary>
+            <img src="${item.file}" alt="${esc2(item.title)}" width="${item.width}" height="${item.height}" loading="lazy" style="width:100%;height:auto;margin-top:16px;border-radius:10px;display:block;background:#fff">
+            <p class="muted" style="font-size:.82rem;margin:12px 0 0">${note}</p>
+          </details>` : '';
+          return panel(c, 'Size chart', 'A starting point only — every piece is cut to your own measurements. <a href="/size-guide/">How to measure</a>')
+            + panel(m, 'How to measure yourself', 'All 23 points with the tape position on the figure. <a href="/measure-guide/">Step-by-step guide</a>');
         })()}
         <div class="panel">
           <h3 style="margin-bottom:14px">Specification</h3>
@@ -694,7 +728,8 @@ writePage('/size-guide/', layout({
         ["gloves","Glove size chart","Wrist, palm, bicep, top-of-middle-finger-to-wrist and total length, in Small, Medium and Large."],
         ["mask","Hood and mask size chart","Head vertical circumference, head horizontal circumference and neck circumference, XS to XXL."],
         ["socks","Stocking and sock size chart","Calf, ankle, length and foot size from XS to 4XL, with UK and EU shoe equivalents."],
-["skirt","Skirt size chart","Waist range and finished skirt length, S to 2XL, with the waistband measured separately."]
+["skirt","Skirt size chart","Waist range and finished skirt length, S to 2XL, with the waistband measured separately."],
+["measure","Body measurement guide","All 23 measurement points, with the tape position drawn on the figure — finger length through to full height."]
       ].map(([k,t,d]) => { const m = sizeCharts[k] || { width: 1600, height: 900 }; return `<figure class="panel" style="margin:0"><img src="/img/size-charts/${k}.webp" alt="${t}" loading="lazy" width="${m.width}" height="${m.height}" style="border-radius:9px;border:1px solid var(--line)"><figcaption style="margin-top:14px"><strong style="color:var(--ink)">${t}</strong><span class="muted" style="display:block;font-size:.88rem;margin-top:4px">${d}</span></figcaption></figure>`; }).join('')}
     </div>
   </div></section>

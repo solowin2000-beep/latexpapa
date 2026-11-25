@@ -62,6 +62,17 @@ p{margin:0 0 1em}
 .hero-art.hasimg img{display:block}
 .hero-art .hero-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted2);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
 .hero-art.hasimg .hero-ph{display:none}
+/* single-column hero when the homepage runs the brand film instead of a photo */
+.hero.solo .wrap{grid-template-columns:1fr;max-width:880px;padding:72px var(--gut) 80px}
+/* brand film band — full-bleed, poster paints first, video streams in after */
+.hero-media{position:relative;background:#08080a;border-bottom:1px solid var(--line);overflow:hidden}
+.hero-media video{display:block;width:100%;height:auto;max-height:68vh;object-fit:cover;background:#08080a}
+.hero-media::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(8,8,10,.35),transparent 18%,transparent 82%,rgba(8,8,10,.45))}
+@media(max-width:760px){
+  .hero-media video{max-height:46vh}
+  .hero.solo .wrap{padding:52px var(--gut) 60px}
+}
 /* sections */
 section{padding:72px 0}
 section.tight{padding:52px 0}

@@ -56,6 +56,7 @@ const SIZE_CHARTS = {
   mask: 'Hood and mask size chart',
   socks: 'Stocking and sock size chart',
   skirt: 'Skirt size chart',
+  measure: 'Body measurement guide',
 };
 const paypalEnv = env => (String(env.PAYPAL_ENV || '').toLowerCase() === 'sandbox' ? 'sandbox' : 'live');
 const paypalBase = env => (paypalEnv(env) === 'sandbox' ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com');
@@ -462,13 +463,17 @@ function productPage(p, origin) {
     '<ul class="bullets"><li>Made to your exact measurements</li><li>100% natural latex, 0.25mm&ndash;1.00mm</li><li>Any colour, including metallic (+20%)</li><li>Free worldwide shipping</li><li>Production time about 2 weeks</li></ul>' +
     (function () {
       const key = p.sizeChart && SIZE_CHARTS[p.sizeChart] ? p.sizeChart : 'women';
-      const title = SIZE_CHARTS[key];
-      if (!title) return '';
-      return '<details class="panel" style="margin:18px 0 0;padding:18px 20px">' +
-        '<summary style="cursor:pointer;font-weight:600;font-size:.95rem">Size chart &mdash; ' + esc(title) + '</summary>' +
-        '<img src="/img/size-charts/' + key + '.webp" alt="' + esc(title) + '" loading="lazy" style="width:100%;height:auto;margin-top:16px;border-radius:10px;display:block;background:#fff">' +
-        '<p class="muted" style="font-size:.82rem;margin:12px 0 0">A starting point only &mdash; every piece is cut to your own measurements. <a href="/size-guide/">How to measure</a></p>' +
-        '</details>';
+      const panel = (k, label, note) => {
+        const title = SIZE_CHARTS[k];
+        if (!title) return '';
+        return '<details class="panel" style="margin:18px 0 0;padding:18px 20px">' +
+          '<summary style="cursor:pointer;font-weight:600;font-size:.95rem">' + label + ' &mdash; ' + esc(title) + '</summary>' +
+          '<img src="/img/size-charts/' + k + '.webp" alt="' + esc(title) + '" loading="lazy" style="width:100%;height:auto;margin-top:16px;border-radius:10px;display:block;background:#fff">' +
+          '<p class="muted" style="font-size:.82rem;margin:12px 0 0">' + note + '</p>' +
+          '</details>';
+      };
+      return panel(key, 'Size chart', 'A starting point only &mdash; every piece is cut to your own measurements. <a href="/size-guide/">How to measure</a>') +
+        panel('measure', 'How to measure yourself', 'All 23 points with the tape position on the figure. <a href="/measure-guide/">Step-by-step guide</a>');
     })() +
     '<div class="hero-actions"><a class="btn" href="/contact/">Order this piece</a><a class="btn ghost" href="/measure-guide/">How to measure</a></div>' +
     '</div></div>' +
