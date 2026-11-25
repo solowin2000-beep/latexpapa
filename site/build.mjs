@@ -234,6 +234,17 @@ const CART_JS = fs.existsSync(CART_SRC) ? '<script>' + fs.readFileSync(CART_SRC,
 const SEARCH_SRC = path.resolve('site/scripts/search.js');
 const SEARCH_JS = fs.existsSync(SEARCH_SRC) ? '<script src="/assets/search.js" defer></script>' : '';
 
+// Content hash for the stylesheet. Without it a returning visitor keeps the
+// cached CSS from an older build and sees a half-styled page.
+const CSS_VER = (() => {
+  try {
+    const buf = fs.readFileSync(path.resolve('site/style.css'));
+    let h = 0;
+    for (let i = 0; i < buf.length; i++) h = (Math.imul(h, 31) + buf[i]) | 0;
+    return (h >>> 0).toString(36);
+  } catch { return '1'; }
+})();
+
 // Header search: one button in the bar, one overlay panel. The panel cannot live
 // inside <header> because .top has a backdrop-filter, which would turn it into the
 // containing block for the fixed overlay.
@@ -279,7 +290,7 @@ ${robots ? `<meta name="robots" content="${esc2(robots)}">` : '<meta name="robot
 <meta property="og:description" content="${esc2(metaDesc)}">
 <meta property="og:url" content="${SITE}${url}">
 ${ogImage ? `<meta property="og:image" content="${ogImage}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${ogImage}">` : '<meta name="twitter:card" content="summary">'}
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=${CSS_VER}">
 ${head || ''}
 <link rel="alternate" hreflang="en" href="${SITE}${url}">
 <link rel="alternate" hreflang="x-default" href="${SITE}${url}">
@@ -429,7 +440,7 @@ writePage('/', layout({
     if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 });
     else setTimeout(start, 1200);
   })();
-  </script>` : ''}<section class="hero solo"><div class="wrap">
+  </script>` : ''}<section class="hero"><div class="wrap">
     <div>
       <p class="eyebrow">Handmade to your measurements</p>
       <h1>Latex clothing that fits <em>you</em>, not a size chart.</h1>
@@ -444,6 +455,10 @@ writePage('/', layout({
         <div><b>Free</b>worldwide shipping</div>
         <div><b>${PRODUCTION}</b>production time</div>
       </div>
+    </div>
+    <div class="hero-art">
+      <img src="/img/hero.webp" alt="Made-to-measure latex clothing by LatexPapa" width="1024" height="1280" fetchpriority="high" onload="this.closest('.hero-art').classList.add('hasimg')" onerror="this.remove()">
+      <span class="hero-ph">Product photography</span>
     </div>
   </div></section>
 
@@ -1708,7 +1723,8 @@ console.log('llms-full.txt written:', llmsFull.length, 'sections');
 const ADMIN_SRC = path.resolve('site/admin/index.html');
 if (fs.existsSync(ADMIN_SRC)) {
   const adm = fs.readFileSync(ADMIN_SRC, 'utf8')
-    .replace('[/*__CATEGORIES__*/]', JSON.stringify(categories.map(c => ({ slug: c.slug, name: c.name }))));
+    .replace('[/*__CATEGORIES__*/]', JSON.stringify(categories.map(c => ({ slug: c.slug, name: c.name }))))
+    .replace('href="/assets/style.css"', 'href="/assets/style.css?v=' + CSS_VER + '"');
   fs.mkdirSync(path.join(OUT, 'admin'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'admin', 'index.html'), adm, 'utf8');
   console.log('admin panel staged: /admin/');
