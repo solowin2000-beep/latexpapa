@@ -1627,7 +1627,7 @@ const cats = categories.map(c => `- [${c.title}](${SITE}/${c.slug}/): ${c.desc}`
 fs.writeFileSync(path.join(OUT, 'llms.txt'),
 `# ${BRAND}
 
-> Made-to-measure latex clothing studio. Every garment is handmade from 100% natural latex sheet (0.25mm–1.00mm) and cut to the customer's own body measurements. Around 100 designs across catsuits, dresses, hoods, masks, gloves, stockings, skirts, lingerie and accessories. Production takes ${PRODUCTION}. Shipping is free worldwide: USA 7 business days, Europe 10, Japan and Korea 7, rest of the world 10–15. Made-to-measure pieces are not returnable; defects are remade or refunded if reported within 48 hours of delivery. Contact: ${EMAIL}, WhatsApp ${WA_HANDLE} (${WA_URL}), Telegram ${TELEGRAM_HANDLE} (${TELEGRAM_URL}). Operating entity: ${LEGAL}, Hong Kong SAR, China.
+> Made-to-measure latex clothing studio. Every garment is handmade from 100% natural latex sheet (0.25mm–1.00mm) and cut to the customer's own body measurements. ${TOTAL} designs across catsuits, dresses, hoods, masks, gloves, stockings, skirts, lingerie and accessories. Production takes ${PRODUCTION}. Shipping is free worldwide: USA 7 business days, Europe 10, Japan and Korea 7, rest of the world 10–15. Made-to-measure pieces are not returnable; defects are remade or refunded if reported within 48 hours of delivery. Contact: ${EMAIL}, WhatsApp ${WA_HANDLE} (${WA_URL}), Telegram ${TELEGRAM_HANDLE} (${TELEGRAM_URL}). Operating entity: ${LEGAL}, Hong Kong SAR, China.
 
 ## Key facts
 - Material: 100% natural latex sheeting. 0.40mm standard; 0.25mm, 0.60mm, 0.80mm and 1.00mm available.
