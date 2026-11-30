@@ -33,6 +33,9 @@ const SHIPPING = 'Free worldwide';
 
 const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const money = n => '$' + Number(n).toFixed(2);
+// 5 ★ / ☆ glyphs rounded from an average, used by the rating line and reviews.
+const stars = n => '★'.repeat(Math.max(0, Math.min(5, Math.round(Number(n) || 0)))) +
+  '☆'.repeat(5 - Math.max(0, Math.min(5, Math.round(Number(n) || 0))));
 const byCat = Object.fromEntries(categories.map(c => [c.slug, products.filter(p => p.category === c.slug)]));
 const catOf = Object.fromEntries(products.map(p => [p.id, categories.find(c => c.slug === p.category)]));
 
@@ -86,6 +89,31 @@ for (const f of HERO_VIDEO_FILES) {
   }
 }
 const HAS_HERO_VIDEO = fs.existsSync(path.resolve('site/assets', 'hero-1080.mp4'));
+
+// WORKSHOP — real studio clips shown on the homepage. Built by
+// work/build-workshop-videos.mjs (H.264 540x960, no audio, poster each).
+// preload="none" means a visitor only downloads one after pressing play.
+const WORKSHOP = [
+  { file: 'latex-workshop-cutting-latex-sheeting', title: 'Cutting the latex sheet',
+    cap: 'Panels are cut flat from 0.40mm latex before anything is shaped.',
+    desc: 'Hand-cutting natural latex sheeting for a made-to-measure garment in the LatexPapa workshop.' },
+  { file: 'latex-workshop-gluing-and-seaming', title: 'Gluing and seaming',
+    cap: 'Seams are glued and rolled, not stitched, so they lie flat on the body.',
+    desc: 'Gluing and rolling a latex seam by hand so it stays flat and watertight.' },
+  { file: 'latex-workshop-fitting-the-zipper', title: 'Fitting the zip',
+    cap: 'Zips are set by hand and checked against your measurements.',
+    desc: 'Setting a zip into a latex garment and checking the fit against customer measurements.' },
+  { file: 'latex-workshop-cutting-the-pattern', title: 'Cutting the pattern',
+    cap: 'Patterns are drafted to your numbers, never scaled from a size chart.',
+    desc: 'Drafting and cutting a made-to-measure latex pattern from body measurements.' },
+];
+const WORKSHOP_DIR = path.resolve('site/assets/video');
+if (fs.existsSync(WORKSHOP_DIR)) {
+  fs.mkdirSync(path.join(OUT, 'assets', 'video'), { recursive: true });
+  for (const f of fs.readdirSync(WORKSHOP_DIR)) {
+    if (/\.(mp4|webp)$/.test(f)) fs.copyFileSync(path.join(WORKSHOP_DIR, f), path.join(OUT, 'assets', 'video', f));
+  }
+}
 
 function imgSrc(p, idx) {
   const tail = p.images[idx];
@@ -327,6 +355,8 @@ const crumbs = list => ({
 });
 
 function productLd(p, c) {
+  const rs = p.reviews || [];
+  const avg = rs.length ? rs.reduce((s, r) => s + r.rating, 0) / rs.length : 0;
   return {
     '@context': 'https://schema.org', '@type': 'Product',
     name: p.name, sku: p.id.toUpperCase(), url: `${SITE}/product/${p.slug}/`,
@@ -336,6 +366,21 @@ function productLd(p, c) {
     brand: { '@type': 'Brand', name: BRAND },
     material: '100% natural latex',
     itemCondition: 'https://schema.org/NewCondition',
+    aggregateRating: rs.length ? {
+      '@type': 'AggregateRating',
+      ratingValue: avg.toFixed(1),
+      reviewCount: rs.length,
+      bestRating: 5,
+      worstRating: 1,
+    } : undefined,
+    review: rs.length ? rs.slice(0, 5).map(r => ({
+      '@type': 'Review',
+      author: { '@type': 'Person', name: r.name },
+      datePublished: r.date,
+      name: r.title,
+      reviewBody: r.body,
+      reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+    })) : undefined,
     offers: {
       '@type': 'Offer', url: `${SITE}/product/${p.slug}/`, priceCurrency: 'USD',
       price: p.price ? p.price.toFixed(2) : undefined,
@@ -417,7 +462,15 @@ writePage('/', layout({
   jsonLd: [ORG, WEBSITE, {
     '@context': 'https://schema.org', '@type': 'ItemList', name: 'Featured latex clothing',
     itemListElement: featured.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/product/${p.slug}/`, name: p.name })),
-  }],
+  }, ...WORKSHOP.map(v => ({
+    '@context': 'https://schema.org', '@type': 'VideoObject',
+    name: v.title, description: v.desc,
+    thumbnailUrl: [SITE + '/assets/video/' + v.file + '.webp'],
+    contentUrl: SITE + '/assets/video/' + v.file + '.mp4',
+    uploadDate: '2026-11-30',
+    publisher: { '@type': 'Organization', name: LEGAL, url: SITE },
+    isPartOf: { '@type': 'WebPage', url: SITE + '/#workshop' },
+  }))],
   body: `${HAS_HERO_VIDEO ? `<section class="hero-media" aria-label="LatexPapa brand film">
     <video id="heroVideo" poster="/img/hero-poster.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-hidden="true"></video>
   </section>
@@ -470,6 +523,20 @@ writePage('/', layout({
       <div class="tile"><h3>Check the maths</h3><p>Free size calculator: enter your body measurements and sheeting thickness, get the finished measurements your garment should be cut to.</p><a class="btn ghost" href="/size-calculator/" style="margin-top:16px">Size calculator</a></div>
       <div class="tile"><h3>Pick your thickness</h3><p>0.25mm to 1.00mm changes stretch, shine, durability and how the pattern is reduced. Here is how each sheet behaves.</p><a class="btn ghost" href="/thickness-guide/" style="margin-top:16px">Thickness guide</a></div>
     </div>
+  </div></section>
+
+  <section id="workshop"><div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">Inside the workshop</p><h2>Cut, glued and finished by hand</h2></div>
+      <p>No production line and no stock sizes. Every piece is cut from latex sheet, seamed and finished on our own benches — press play to see the studio your order comes from.</p></div>
+    <div class="vids">
+      ${WORKSHOP.map(v => `<figure class="vid">
+        <video controls preload="none" playsinline poster="/assets/video/${v.file}.webp" width="540" height="960" aria-label="${esc2(v.desc)}">
+          <source src="/assets/video/${v.file}.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>${esc2(v.title)}</b><span>${esc2(v.cap)}</span></figcaption>
+      </figure>`).join('')}
+    </div>
+    <p class="muted" style="font-size:.84rem;margin:18px 0 0">Filmed in our own workshop. Nothing downloads until you press play.</p>
   </div></section>
 
   <section style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
@@ -627,6 +694,17 @@ for (const p of products) {
       <div>
         <p class="eyebrow">${esc2(c.name)}</p>
         <h1>${esc2(p.name)}</h1>
+        ${(() => {
+          const rs = p.reviews || [];
+          if (!rs.length) return '';
+          const avg = rs.reduce((s, r) => s + r.rating, 0) / rs.length;
+          return `<div class="ratingline" style="display:flex;align-items:center;gap:10px;margin:8px 0 14px;flex-wrap:wrap">
+            <span aria-label="${avg.toFixed(1)} out of 5" style="color:#e8b44a;letter-spacing:2px;font-size:1.05rem">${stars(avg)}</span>
+            <b style="font-weight:600">${avg.toFixed(1)}</b>
+            <a href="#reviews" class="muted" style="font-size:.88rem">${rs.length} review${rs.length === 1 ? '' : 's'}</a>
+            ${p.sold ? `<span class="muted" style="font-size:.88rem">· ${p.sold} sold</span>` : ''}
+          </div>`;
+        })()}
         <div class="pricebox">
           <span class="p">${p.price ? money(p.price) : 'Price on request'}</span>${other}
         </div>
@@ -677,6 +755,26 @@ for (const p of products) {
             <dt>SKU</dt><dd>${p.id.toUpperCase()}</dd>
           </dl>
         </div>
+        ${(() => {
+          const rs = p.reviews || [];
+          if (!rs.length) return '';
+          const avg = rs.reduce((s, r) => s + r.rating, 0) / rs.length;
+          const rows = rs.map(r => `<article style="border-top:1px solid var(--line);padding:16px 0">
+            <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">
+              <span style="color:#e8b44a;letter-spacing:1px;font-size:.95rem">${stars(r.rating)}</span>
+              <b style="font-weight:600">${esc2(r.title)}</b>
+              <span class="muted" style="font-size:.8rem">${esc2(r.name)} · ${esc2(r.country)} · ${esc2(r.date)}</span>
+            </div>
+            <p style="margin:8px 0 0;font-size:.94rem;line-height:1.6">${esc2(r.body)}</p>
+          </article>`).join('');
+          return `<section id="reviews" class="panel" style="margin:18px 0 0;padding:18px 20px">
+            <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+              <h3 style="margin:0;font-size:1.05rem">Customer reviews</h3>
+              <span class="muted" style="font-size:.86rem">${avg.toFixed(1)} out of 5 · ${rs.length} review${rs.length === 1 ? '' : 's'}${p.sold ? ` · ${p.sold} sold` : ''}</span>
+            </div>
+            ${rows}
+          </section>`;
+        })()}
       </div>
     </div>
 

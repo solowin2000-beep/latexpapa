@@ -82,6 +82,14 @@ p{margin:0 0 1em}
   .hero-media video{max-height:none}
   .hero.solo .wrap{padding:52px var(--gut) 60px}
 }
+/* workshop clips — 4 portrait cards, video bytes load only on play */
+.vids{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.vid{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;background:#0a0a0b}
+.vid figcaption{padding:12px 14px 15px}
+.vid figcaption b{display:block;font-size:.92rem;font-weight:600;color:var(--ink)}
+.vid figcaption span{display:block;font-size:.8rem;color:var(--muted);margin-top:5px;line-height:1.5}
+@media(max-width:980px){.vids{grid-template-columns:repeat(2,1fr)}}
 /* sections */
 section{padding:72px 0}
 section.tight{padding:52px 0}
