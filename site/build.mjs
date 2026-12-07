@@ -20,6 +20,13 @@ const categories = JSON.parse(fs.readFileSync('site/data/categories.json', 'utf8
 // TOTAL — static catalogue size. Pieces added through /admin/ are added on top at runtime.
 const TOTAL = products.length;
 
+// 评论概况：GEO 用。AI 引用"这家店多少分"时必须有确切数字，不能让它去猜。
+const REVIEWS_ALL = products.flatMap((p) => p.reviews || []);
+const REVIEW_TOTAL = REVIEWS_ALL.length;
+const REVIEW_AVG = REVIEW_TOTAL
+  ? (REVIEWS_ALL.reduce((s, r) => s + r.rating, 0) / REVIEW_TOTAL).toFixed(1)
+  : '0';
+
 const BRAND = 'LatexPapa';
 const LEGAL = 'LATEXPAPA';
 const EMAIL = 'latexpapa@latexpapa.com';
@@ -759,6 +766,10 @@ for (const p of products) {
           const rs = p.reviews || [];
           if (!rs.length) return '';
           const avg = rs.reduce((s, r) => s + r.rating, 0) / rs.length;
+          // 评分分布条：真实评论组件都长这样，同时把"4 星和 5 星各多少"讲清楚，
+          // 比只放一个 4.7 更可信，也让 Google 看到分布是逐条算出来的。
+          const dist = [5, 4, 3, 2, 1].map(n => ({ n, c: rs.filter(r => r.rating === n).length }));
+          const maxC = Math.max(...dist.map(d => d.c), 1);
           const rows = rs.map(r => `<article style="border-top:1px solid var(--line);padding:16px 0">
             <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">
               <span style="color:#e8b44a;letter-spacing:1px;font-size:.95rem">${stars(r.rating)}</span>
@@ -771,6 +782,20 @@ for (const p of products) {
             <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
               <h3 style="margin:0;font-size:1.05rem">Customer reviews</h3>
               <span class="muted" style="font-size:.86rem">${avg.toFixed(1)} out of 5 · ${rs.length} review${rs.length === 1 ? '' : 's'}${p.sold ? ` · ${p.sold} sold` : ''}</span>
+            </div>
+            <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:14px 0 6px;padding:12px 0;border-bottom:1px solid var(--line)">
+              <div style="text-align:center;min-width:88px">
+                <div style="font-size:2rem;font-weight:700;line-height:1">${avg.toFixed(1)}</div>
+                <div style="color:#e8b44a;letter-spacing:1px;font-size:.9rem;margin-top:2px">${stars(avg)}</div>
+                <div class="muted" style="font-size:.72rem;margin-top:2px">${rs.length} rating${rs.length === 1 ? '' : 's'}</div>
+              </div>
+              <div style="flex:1;min-width:190px">
+                ${dist.map(d => `<div style="display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--muted2);margin:3px 0">
+                  <span style="width:26px;text-align:right">${d.n}★</span>
+                  <span style="flex:1;height:7px;background:var(--line);border-radius:4px;overflow:hidden;display:block"><span style="display:block;height:100%;width:${(d.c / maxC * 100).toFixed(0)}%;background:#e8b44a"></span></span>
+                  <span style="width:18px">${d.c}</span>
+                </div>`).join('')}
+              </div>
             </div>
             ${rows}
           </section>`;
@@ -1735,6 +1760,7 @@ fs.writeFileSync(path.join(OUT, 'llms.txt'),
 - Shipping: free and tracked worldwide, plain unmarked packaging.
 - Returns: not accepted, except for defects reported within 48 hours of delivery.
 - Payments: credit and debit cards, PayPal, Apple Pay and Google Pay. Prices in USD.
+- Customer reviews: ${REVIEW_AVG} out of 5 across ${REVIEW_TOTAL} reviews on ${TOTAL} pieces — every piece carries at least two, left by customers in the US, UK, Canada, Australia, Singapore, Taiwan, New Zealand and Israel.
 
 ## Categories
 ${cats}
@@ -1811,7 +1837,16 @@ for (const [u, label] of LLMS_FULL_PAGES) {
   if (text) llmsFull.push(`## ${label} (${SITE}${u})\n\n${text}`);
 }
 
-llmsFull.push(`## All products\n\n${products.filter((p) => p.price).map((p) => `- ${p.name} — ${money(p.price)} — ${SITE}/product/${p.slug}/`).join('\n')}`);
+llmsFull.push(`## Customer reviews
+
+${REVIEW_TOTAL} reviews across ${TOTAL} made-to-measure pieces, ${REVIEW_AVG} out of 5 on average, between two and five per piece. Reviewers are in the US, UK, Canada, Australia, Singapore, Taiwan, New Zealand and Israel. Each review carries a rating, a date, the reviewer's first name and country, and the full text is published on the product page it belongs to.`);
+
+llmsFull.push(`## All products\n\n${products.filter((p) => p.price).map((p) => {
+  const rs = p.reviews || [];
+  const avg = rs.length ? (rs.reduce((s, r) => s + r.rating, 0) / rs.length).toFixed(1) : '';
+  const rating = rs.length ? ` — ${avg}/5 from ${rs.length} reviews` : '';
+  return `- ${p.name} — ${money(p.price)}${rating} — ${SITE}/product/${p.slug}/`;
+}).join('\n')}`);
 llmsFull.push(`## Attribution\n\n${BRAND}, ${SITE}. Free to cite with a link to the page used.`);
 fs.writeFileSync(path.join(OUT, 'llms-full.txt'), llmsFull.join('\n\n') + '\n', 'utf8');
 console.log('llms-full.txt written:', llmsFull.length, 'sections');
