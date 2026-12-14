@@ -1877,8 +1877,16 @@ if (fs.existsSync(WORKER_DIR)) {
       const js = fs.readFileSync(src, 'utf8');
       const marker = '/*__CATALOG__*/ {}';
       if (js.indexOf(marker) < 0) throw new Error('site/worker/_worker.js is missing ' + marker);
-      fs.writeFileSync(path.join(OUT, name), js.split(marker).join(CATALOG_WORKER), 'utf8');
-      console.log('catalog injected:', Object.keys(JSON.parse(CATALOG_WORKER)).length, 'priced pieces');
+      const redirectsFile = path.resolve('site/data/removed-redirects.json');
+      const REDIRECTS_JSON = fs.existsSync(redirectsFile)
+        ? fs.readFileSync(redirectsFile, 'utf8').replace(/\s+/g, '')
+        : '{}';
+      const rMarker = '/*__REDIRECTS__*/ {}';
+      if (js.indexOf(rMarker) < 0) throw new Error('site/worker/_worker.js is missing ' + rMarker);
+      const workerOut = js.split(marker).join(CATALOG_WORKER).split(rMarker).join(REDIRECTS_JSON);
+      fs.writeFileSync(path.join(OUT, name), workerOut, 'utf8');
+      console.log('catalog injected:', Object.keys(JSON.parse(CATALOG_WORKER)).length, 'priced pieces',
+        '| removed redirects:', Object.keys(JSON.parse(REDIRECTS_JSON)).length);
     } else {
       fs.copyFileSync(src, path.join(OUT, name));
     }

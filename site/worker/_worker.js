@@ -46,6 +46,9 @@ const secretOf = env => env.ADMIN_SECRET || env.ADMIN_PASSWORD || 'latexpapa-fal
 // CATALOG is injected at build time by site/build.mjs — slug -> { p: price, n: name }.
 // A price sent by the browser is never trusted.
 const CATALOG = /*__CATALOG__*/ {};
+// 已下架商品的旧地址 → 对应品类页。由 build.mjs 从 site/data/removed-redirects.json 注入。
+// 直接 404 会让这些页面连同历史外链一起失效；301 到品类页既保住权重，也不会误导用户。
+const REMOVED = /*__REDIRECTS__*/ {};
 const CURRENCY = 'USD';
 // Titles for the size charts rendered into /img/size-charts by
 // work/build-size-charts.mjs. Products carry a sizeChart key.
@@ -951,7 +954,11 @@ export default {
         const slug = decodeURIComponent(url.pathname.replace(/^\/product\//, '').replace(/\/$/, ''));
         const list = await readProducts(env);
         const p = list.find(x => x.slug === slug || x.id === slug);
-        if (!p) return res;
+        if (!p) {
+          const to = REMOVED[url.pathname] || REMOVED['/product/' + slug + '/'];
+          if (to) return Response.redirect('https://www.latexpapa.com' + to, 301);
+          return res;
+        }
         return new Response(productPage(p, url.origin), {
           headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' },
         });
