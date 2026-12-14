@@ -15,7 +15,7 @@
  "/product/womens-latex-buckle-strap-midi-skirt/": "/latex-skirts/",
  "/product/womens-latex-square-neck-long-sleeve-midi-dress/": "/latex-dresses/",
  "/product/womens-latex-full-body-lace-up-catsuit/": "/latex-catsuits/",
- "/product/womens-latex-trench-coat-with-belt/": "/latex-coats-cloaks/",
+ "/product/womens-latex-trench-coat-with-belt/": "/latex-catsuits/",
  "/product/womens-latex-puff-sleeve-long-slit-dress/": "/latex-dresses/",
  "/product/womens-latex-spaghetti-strap-slit-gown/": "/latex-dresses/",
  "/product/womens-latex-buckle-strap-mini-dress/": "/latex-dresses/",
@@ -58,12 +58,12 @@
  "/product/latex-mermaid-gown-with-red-lacing/": "/latex-dresses/",
  "/product/two-tone-latex-dress-with-red-belt/": "/latex-dresses/",
  "/product/metallic-purple-latex-mini-dress-with-keyhole/": "/latex-dresses/",
- "/product/latex-cropped-cape-with-puff-sleeves/": "/latex-coats-cloaks/",
+ "/product/latex-cropped-cape-with-puff-sleeves/": "/latex-catsuits/",
  "/product/latex-nurse-dress-with-red-cross/": "/latex-cosplay/",
- "/product/latex-cape-and-studded-pencil-skirt-set/": "/latex-coats-cloaks/",
+ "/product/latex-cape-and-studded-pencil-skirt-set/": "/latex-catsuits/",
  "/product/two-tone-latex-midi-dress-with-contrast-trim/": "/latex-dresses/",
  "/product/red-and-black-latex-catsuit-with-front-zip/": "/latex-catsuits/",
- "/product/latex-tailored-suit-with-flared-trousers/": "/latex-coats-cloaks/",
+ "/product/latex-tailored-suit-with-flared-trousers/": "/latex-catsuits/",
  "/product/latex-bandeau-and-mini-skirt-set/": "/latex-skirts/",
  "/product/latex-puff-sleeve-mini-dress-with-bow/": "/latex-dresses/",
  "/product/latex-catsuit-with-white-collar-and-cuffs/": "/latex-catsuits/",
@@ -71,5 +71,6 @@
  "/product/latex-leotard-with-red-heart-panel/": "/latex-catsuits/",
  "/product/latex-long-dress-with-keyhole-and-front-slit/": "/latex-dresses/",
  "/product/latex-french-maid-mini-dress-with-apron/": "/latex-cosplay/",
- "/product/latex-halter-top-and-lace-up-leggings-set/": "/latex-leggings-pants/"
+ "/product/latex-halter-top-and-lace-up-leggings-set/": "/latex-leggings-pants/",
+ "/latex-coats-cloaks/": "/latex-catsuits/"
 }

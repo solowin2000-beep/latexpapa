@@ -947,6 +947,10 @@ export default {
       if (url.hostname === 'latexpapa.com' || url.hostname === 'latexpapa.pages.dev') {
         return Response.redirect('https://www.latexpapa.com' + url.pathname + url.search, 301);
       }
+      // 已下架的商品地址，以及被合并掉的品类页（例如 /latex-coats-cloaks/ → /latex-catsuits/）。
+      // 放在最前面，保证不会再被静态资源或 KV 兜底抢先生效。
+      const gonePath = REMOVED[url.pathname];
+      if (gonePath) return Response.redirect('https://www.latexpapa.com' + gonePath, 301);
       if (url.pathname.startsWith('/api/')) return await handleApi(request, env, url);
       if (url.pathname.startsWith('/product/')) {
         const slug = decodeURIComponent(url.pathname.replace(/^\/product\//, '').replace(/\/$/, ''));
