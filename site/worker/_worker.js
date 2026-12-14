@@ -949,16 +949,15 @@ export default {
       }
       if (url.pathname.startsWith('/api/')) return await handleApi(request, env, url);
       if (url.pathname.startsWith('/product/')) {
+        const slug = decodeURIComponent(url.pathname.replace(/^\/product\//, '').replace(/\/$/, ''));
+        // 下架判断必须在 KV 兜底之前：KV 里可能还留着旧商品，先跳转才算真的下架。
+        const gone = REMOVED[url.pathname] || REMOVED['/product/' + slug + '/'];
+        if (gone) return Response.redirect('https://www.latexpapa.com' + gone, 301);
         const res = await env.ASSETS.fetch(request);
         if (res.status !== 404) return res;
-        const slug = decodeURIComponent(url.pathname.replace(/^\/product\//, '').replace(/\/$/, ''));
         const list = await readProducts(env);
         const p = list.find(x => x.slug === slug || x.id === slug);
-        if (!p) {
-          const to = REMOVED[url.pathname] || REMOVED['/product/' + slug + '/'];
-          if (to) return Response.redirect('https://www.latexpapa.com' + to, 301);
-          return res;
-        }
+        if (!p) return res;
         return new Response(productPage(p, url.origin), {
           headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' },
         });
